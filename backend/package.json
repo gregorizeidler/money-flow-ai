@@ -1,0 +1,51 @@
+{
+  "name": "moneyflow-backend",
+  "version": "1.0.0",
+  "description": "Backend WhatsApp Bot for MoneyFlow",
+  "main": "dist/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node --loader ts-node/esm src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev"
+  },
+  "keywords": [
+    "whatsapp",
+    "finance",
+    "ai"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@ai-sdk/openai": "^3.0.2",
+    "@hapi/boom": "^10.0.1",
+    "@modelcontextprotocol/sdk": "^1.25.1",
+    "@prisma/client": "^6.2.0",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.5",
+    "@whiskeysockets/baileys": "^7.0.0-rc.8",
+    "ai": "^6.0.6",
+    "bullmq": "^5.22.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "ioredis": "^5.3.2",
+    "openai": "^6.9.1",
+    "pino": "^9.5.0",
+    "pino-pretty": "^11.2.2",
+    "qrcode-terminal": "^0.12.0",
+    "socket.io": "^4.8.1",
+    "stripe": "^17.4.0",
+    "telegraf": "^4.16.3",
+    "zod": "^4.3.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "@types/qrcode-terminal": "^0.12.2",
+    "prisma": "^6.2.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.7.3"
+  }
+}

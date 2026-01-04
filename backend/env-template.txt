@@ -1,0 +1,16 @@
+# Database
+DATABASE_URL="postgresql://postgres:password@localhost:5432/moneyflow?schema=public"
+
+# OpenAI API
+OPENAI_API_KEY="your-openai-api-key-here"
+OPENAI_MODEL="gpt-4o-mini"
+
+# WhatsApp
+# Optional: Phone number to restrict bot (format: 5511999999999)
+ALLOWED_PHONE=""
+
+# Pluggy (Open Banking Brasil)
+# Obtenha suas credenciais em: https://developer.pluggy.ai/
+PLUGGY_CLIENT_ID="your-pluggy-client-id"
+PLUGGY_CLIENT_SECRET="your-pluggy-client-secret"
+PLUGGY_API_URL="https://api.pluggy.ai"  # Use https://api.pluggy.ai para produção

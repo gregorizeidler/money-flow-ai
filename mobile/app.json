@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "MoneyFlow",
+    "slug": "moneyflow-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#000000"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.moneyflow.app",
+      "infoPlist": {
+        "NSUserTrackingUsageDescription": "Este identificador será usado para entregar anúncios personalizados para você.",
+        "NSMicrophoneUsageDescription": "Precisamos de acesso ao seu microfone para o chat de voz com a IA."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#000000"
+      },
+      "package": "com.moneyflow.app",
+      "permissions": [
+        "RECORD_AUDIO"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-av",
+      "expo-asset"
+    ]
+  }
+}

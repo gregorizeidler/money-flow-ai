@@ -1,0 +1,231 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String         @id @default(cuid())
+  phoneNumber   String         @unique
+  email         String?        @unique // Para waitlist
+  name          String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  
+  // Gamification
+  xp            Int            @default(0)
+  level         Int            @default(1)
+  streak        Int            @default(0) // dias consecutivos de registro
+  lastActivity  DateTime?
+  
+  // Family
+  familyGroupId String?
+  familyGroup   FamilyGroup?   @relation("FamilyMembers", fields: [familyGroupId], references: [id])
+  adminOfFamily FamilyGroup[]  @relation("FamilyAdmin")
+  budgetPlans   BudgetPlan[]
+
+  transactions  Transaction[]
+  budgets       Budget[]
+  achievements  UserAchievement[]
+  goals         Goal[]
+  bankAccounts  BankAccount[]
+  apiKeys       ApiKey[]
+  documents     Document[]
+  files         File[]
+  chatMessages  ChatHistory[]
+  
+  // Access Control
+  isAuthorized  Boolean        @default(false)
+  usedKey       AccessKey?
+  dashboardToken String?       @unique
+  role          UserRole       @default(USER)
+  
+  // SaaS / Subscription
+  plan          PlanTypeSaaS   @default(FREE)
+  stripeId      String?        @unique
+  planExpiresAt DateTime?
+}
+
+enum PlanTypeSaaS {
+  FREE
+  PREMIUM
+  FAMILY
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+model Transaction {
+  id            String          @id @default(cuid())
+  userId        String
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount        Float
+  type          TransactionType
+  category      String
+  description   String?
+  date          DateTime        @default(now())
+  createdAt     DateTime        @default(now())
+
+  @@index([userId, date])
+}
+
+model Budget {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category      String
+  limit         Float
+  month         Int
+  year          Int
+  createdAt     DateTime @default(now())
+
+  @@unique([userId, category, month, year])
+}
+
+model Achievement {
+  id            String   @id @default(cuid())
+  name          String   @unique
+  description   String
+  icon          String
+  xpReward      Int
+  userAchievements UserAchievement[]
+}
+
+model UserAchievement {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievementId String
+  achievement   Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+  unlockedAt    DateTime @default(now())
+
+  @@unique([userId, achievementId])
+}
+
+model FamilyGroup {
+  id            String   @id @default(cuid())
+  name          String   @default("Família")
+  inviteCode    String   @unique
+  adminId       String?
+  admin         User?    @relation("FamilyAdmin", fields: [adminId], references: [id], onDelete: SetNull)
+  members       User[]   @relation("FamilyMembers")
+  budgetPlans   BudgetPlan[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+enum PlanType {
+  FIXED
+  PERCENTAGE
+}
+
+enum PlanStatus {
+  ACTIVE
+  PENDING
+  REJECTED
+}
+
+model BudgetPlan {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  familyGroupId String?
+  familyGroup   FamilyGroup? @relation(fields: [familyGroupId], references: [id], onDelete: SetNull)
+  category      String
+  type          PlanType
+  amount        Float
+  status        PlanStatus @default(PENDING)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model AccessKey {
+  id            String   @id @default(cuid())
+  key           String   @unique
+  isUsed        Boolean  @default(false)
+  usedAt        DateTime?
+  usedByUserId  String?  @unique
+  usedBy        User?    @relation(fields: [usedByUserId], references: [id], onDelete: SetNull)
+  createdAt     DateTime @default(now())
+}
+
+model Goal {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  name          String
+  targetAmount  Float
+  currentAmount Float    @default(0)
+  deadline      DateTime?
+  icon          String   @default("🎯")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model BankAccount {
+  id            String          @id @default(cuid())
+  userId        String
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  provider      String          // Ex: "Nubank", "Itau", "Pluggy"
+  externalId    String?         @unique
+  status        BankAccountStatus @default(CONNECTED)
+  lastSync      DateTime?
+  createdAt     DateTime        @default(now())
+}
+
+enum BankAccountStatus {
+  CONNECTED
+  DISCONNECTED
+  ERROR
+  PENDING
+}
+
+model Document {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  content     String   @db.Text
+  type        String   // "text", "code", "sheet", "image"
+  language    String?  // para blocos de código
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model File {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  url         String
+  type        String
+  size        Int
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+}
+
+model ChatHistory {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      String   // "user" | "assistant"
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
